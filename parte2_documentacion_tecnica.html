@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parte 2 - Enriquecimiento con GenAI | Desafio MeLi</title>
+    <style>
+        :root { --meli-yellow: #FFE600; --meli-blue: #3483FA; --dark: #333; --light-bg: #f5f5f5; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; line-height: 1.6; color: var(--dark); }
+        .header { background: var(--meli-yellow); padding: 1.5rem 1rem; text-align: center; }
+        .header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 1rem; }
+        .section { background: white; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .section h2 { color: var(--meli-blue); border-bottom: 3px solid var(--meli-yellow); padding-bottom: 0.5rem; margin-bottom: 1rem; font-size: 1.3rem; }
+        .section h3 { color: var(--dark); margin: 1.5rem 0 1rem; font-size: 1.1rem; }
+        .highlight-box { background: var(--light-bg); border-left: 4px solid var(--meli-blue); padding: 1rem; margin: 1rem 0; border-radius: 0 8px 8px 0; }
+        .warning-box { background: #fff3cd; border-left: 4px solid #ffc107; padding: 1rem; margin: 1rem 0; border-radius: 0 8px 8px 0; }
+        .success-box { background: #d4edda; border-left: 4px solid #28a745; padding: 1rem; margin: 1rem 0; border-radius: 0 8px 8px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+        th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: var(--meli-blue); color: white; }
+        pre { background: #1e1e1e; color: #d4d4d4; padding: 1rem; border-radius: 8px; font-family: 'Consolas', monospace; font-size: 0.8rem; overflow-x: auto; margin: 1rem 0; }
+        .step { display: flex; align-items: flex-start; margin: 1rem 0; }
+        .step .num { background: var(--meli-blue); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 0.8rem; flex-shrink: 0; }
+        code { background: #e8e8e8; padding: 2px 6px; border-radius: 4px; font-family: 'Consolas', monospace; font-size: 0.85rem; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+        .card { background: var(--light-bg); padding: 1rem; border-radius: 8px; }
+        .card strong { color: var(--meli-blue); }
+        @media (min-width: 768px) {
+            .header h1 { font-size: 1.8rem; }
+            .container { padding: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Enriquecimiento de Descripciones con GenAI</h1>
+        <p>Parte 2 - Desafio Tecnico Data & AI Services | Nicolas Nieto</p>
+    </div>
+
+    <div class="container">
+        <div class="section">
+            <h2>Objetivo</h2>
+            <p>Pipeline en Python (Google Colab) que:</p>
+            <div class="grid">
+                <div class="card"><strong>1. Extrae</strong><br>Productos de tu cuenta MeLi via OAuth</div>
+                <div class="card"><strong>2. Normaliza</strong><br>Datos estructurados y limpios</div>
+                <div class="card"><strong>3. Enriquece</strong><br>Descripciones con OpenAI GPT</div>
+                <div class="card"><strong>4. Exporta</strong><br>JSON descargable</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Arquitectura</h2>
+            <pre>
++-------------+     +-------------+     +-------------+     +-------------+
+|   CONFIG    | --> |   EXTRACT   | --> |  NORMALIZE  | --> |   ENRICH    |
+| Colab       |     | MeLi OAuth  |     | Clean data  |     | OpenAI GPT  |
+| Secrets     |     | User items  |     | Attributes  |     | JSON output |
++-------------+     +-------------+     +-------------+     +-------------+
+                                                                   |
+                                                                   v
+                                                            +-------------+
+                                                            |   EXPORT    |
+                                                            | JSON file   |
+                                                            | Download    |
+                                                            +-------------+
+            </pre>
+        </div>
+
+        <div class="section">
+            <h2>Configuracion - Colab Secrets</h2>
+            <p>El notebook usa <strong>Google Colab Secrets</strong> para manejar credenciales de forma segura:</p>
+            
+            <table>
+                <tr><th>Secret</th><th>Descripcion</th><th>Donde obtenerlo</th></tr>
+                <tr><td><code>MELI_APP_ID</code></td><td>ID de tu aplicacion MeLi</td><td>developers.mercadolibre.com.ar/devcenter</td></tr>
+                <tr><td><code>MELI_CLIENT_SECRET</code></td><td>Secret de tu aplicacion</td><td>developers.mercadolibre.com.ar/devcenter</td></tr>
+                <tr><td><code>MELI_REDIRECT_URI</code></td><td>URI de redireccion configurada</td><td>Configuracion de tu app MeLi</td></tr>
+                <tr><td><code>OPENAI_API_KEY</code></td><td>API Key de OpenAI</td><td>platform.openai.com/api-keys</td></tr>
+            </table>
+
+            <div class="highlight-box">
+                <strong>Como agregar Secrets en Colab:</strong><br>
+                1. Click en el icono de llave (panel izquierdo)<br>
+                2. Click en "Add new secret"<br>
+                3. Ingresar nombre y valor<br>
+                4. Activar "Notebook access"
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Flujo OAuth - MercadoLibre</h2>
+            
+            <div class="step">
+                <div class="num">1</div>
+                <div><strong>Generar URL de autorizacion</strong><br>El notebook genera un link para autorizar la app</div>
+            </div>
+            <div class="step">
+                <div class="num">2</div>
+                <div><strong>Autorizar en MeLi</strong><br>El usuario abre el link y autoriza el acceso</div>
+            </div>
+            <div class="step">
+                <div class="num">3</div>
+                <div><strong>Copiar CODE</strong><br>De la URL de redireccion (despues de <code>?code=</code>)</div>
+            </div>
+            <div class="step">
+                <div class="num">4</div>
+                <div><strong>Intercambiar por token</strong><br>El notebook obtiene el access_token automaticamente</div>
+            </div>
+
+            <pre>
+# Endpoint de autorizacion
+https://auth.mercadolibre.com.ar/authorization?
+    response_type=code&
+    client_id={APP_ID}&
+    redirect_uri={REDIRECT_URI}
+
+# Intercambio de code por token
+POST https://api.mercadolibre.com/oauth/token
+    grant_type=authorization_code
+    client_id={APP_ID}
+    client_secret={SECRET}
+    code={AUTH_CODE}
+    redirect_uri={REDIRECT_URI}
+            </pre>
+        </div>
+
+        <div class="section">
+            <h2>Extraccion de Productos</h2>
+            <p>Una vez autenticado, se extraen los productos del vendedor:</p>
+
+            <pre>
+# Obtener IDs de productos del usuario
+GET /users/{USER_ID}/items/search?limit=5
+Response: {"results": ["MLA123", "MLA456", ...]}
+
+# Obtener detalles de cada producto
+GET /items/{ITEM_ID}
+Response: {
+    "id": "MLA123",
+    "title": "Producto ejemplo",
+    "price": 1500,
+    "attributes": [...]
+}
+            </pre>
+        </div>
+
+        <div class="section">
+            <h2>Normalizacion</h2>
+            <p>Los datos crudos se transforman a un formato estructurado:</p>
+
+            <pre>
+def normalize(raw):
+    attrs = {a["id"]: a["value_name"] for a in raw.get("attributes", [])}
+    return {
+        "id": raw["id"],
+        "title": raw["title"],
+        "price": raw.get("price", 0),
+        "currency": raw.get("currency_id", "ARS"),
+        "condition": raw.get("condition", ""),
+        "brand": attrs.get("BRAND", ""),
+        "model": attrs.get("MODEL", ""),
+        "attributes": ", ".join([f"{k}: {v}" for k, v in attrs.items()][:8])
+    }
+            </pre>
+
+            <div class="highlight-box">
+                <strong>Campos extraidos:</strong> id, title, price, currency, condition, brand, model, attributes (primeros 8)
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Enriquecimiento con OpenAI</h2>
+            
+            <h3>Prompt Template</h3>
+            <pre>
+You are an e-commerce product description specialist.
+Generate an enhanced description IN ENGLISH based ONLY on the given attributes.
+DO NOT invent specifications. If a field is empty, skip it.
+ALWAYS respond in English regardless of the input language.
+
+PRODUCT:
+- Title: $title$
+- Brand: $brand$
+- Model: $model$
+- Price: $price$ $currency$
+- Condition: $condition$
+- Attributes: $attributes$
+
+Return valid JSON: {
+    "short_title": "max 60 chars",
+    "one_liner": "one sentence",
+    "bullets": ["feature1", "feature2", "feature3"],
+    "use_cases": ["use1", "use2"]
+}
+            </pre>
+
+            <h3>Configuracion del modelo</h3>
+            <table>
+                <tr><th>Parametro</th><th>Valor</th><th>Razon</th></tr>
+                <tr><td>model</td><td>gpt-4o-mini</td><td>Balance costo/calidad</td></tr>
+                <tr><td>temperature</td><td>0.3</td><td>Respuestas consistentes</td></tr>
+                <tr><td>response_format</td><td>json_object</td><td>Garantiza JSON valido</td></tr>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Output JSON</h2>
+            <pre>
+{
+    "total": 5,
+    "results": [
+        {
+            "id": "MLA123456",
+            "original": "Titulo original del producto",
+            "enhanced": {
+                "short_title": "Premium Product - Brand Model",
+                "one_liner": "High-quality product designed for...",
+                "bullets": [
+                    "Feature 1 description",
+                    "Feature 2 description",
+                    "Feature 3 description"
+                ],
+                "use_cases": [
+                    "Ideal for professional use",
+                    "Perfect for home office"
+                ]
+            }
+        }
+    ]
+}
+            </pre>
+        </div>
+
+        <div class="section">
+            <h2>Ejecucion del Notebook</h2>
+            
+            <div class="step">
+                <div class="num">1</div>
+                <div><strong>Configurar Secrets</strong><br>Agregar las 4 credenciales en Colab Secrets</div>
+            </div>
+            <div class="step">
+                <div class="num">2</div>
+                <div><strong>Ejecutar celdas 1-2</strong><br>Instalar dependencias y cargar configuracion</div>
+            </div>
+            <div class="step">
+                <div class="num">3</div>
+                <div><strong>OAuth (celdas 3)</strong><br>Generar link, autorizar, pegar CODE</div>
+            </div>
+            <div class="step">
+                <div class="num">4</div>
+                <div><strong>Ejecutar resto</strong><br>Extraccion, normalizacion, enriquecimiento</div>
+            </div>
+            <div class="step">
+                <div class="num">5</div>
+                <div><strong>Descargar JSON</strong><br>Se descarga automaticamente al ejecutar ultima celda</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Consideraciones Tecnicas</h2>
+            
+            <div class="warning-box">
+                <strong>Token expiration:</strong> El access_token de MeLi expira en 6 horas. Para produccion, implementar refresh automatico.
+            </div>
+
+            <div class="highlight-box">
+                <strong>Rate limits:</strong><br>
+                - MeLi API: ~10 requests/segundo<br>
+                - OpenAI: Depende del tier (TPM/RPM)
+            </div>
+
+            <div class="success-box">
+                <strong>Mejoras para produccion:</strong><br>
+                - Batch processing para grandes volumenes<br>
+                - Cache de resultados<br>
+                - Validacion de calidad de descripciones<br>
+                - Refresh automatico de tokens<br>
+                - Logging y monitoreo
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Bonus: App Flask</h2>
+            <p>Ademas del notebook, se desarrollo una <strong>aplicacion web Flask</strong> con funcionalidades avanzadas:</p>
+            <ul>
+                <li>Interfaz grafica para configurar credenciales</li>
+                <li>Prompt personalizable en tiempo real</li>
+                <li>Selector de modelo (GPT-4o-mini, GPT-4o, GPT-3.5)</li>
+                <li>Vista previa de productos antes de procesar</li>
+                <li>Exportacion a JSON y CSV</li>
+                <li>Metricas de latencia y tokens</li>
+                <li>Documentacion integrada</li>
+            </ul>
+            <div class="highlight-box">
+                <strong>Ubicacion:</strong> <code>/flask/</code> - Ejecutar con <code>iniciar.bat</code> (Windows)
+            </div>
+        </div>
+    </div>
+</body>
+</html>

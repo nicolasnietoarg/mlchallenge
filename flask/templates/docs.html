@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentación - Data & AI Services Challenge</title>
+    <style>
+        :root{--y:#FFE600;--b:#3483FA;--g:#00a650;--d:#333}
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:system-ui,sans-serif;background:#f5f5f5;line-height:1.6}
+        .header{background:var(--y);padding:1rem;text-align:center;position:sticky;top:0;z-index:100}
+        .header h1{font-size:1.2rem;color:var(--d)}
+        .nav{background:#fff;padding:.5rem;text-align:center;border-bottom:1px solid #ddd}
+        .nav a{color:var(--b);text-decoration:none;margin:0 1rem;font-weight:600}
+        .nav a:hover{text-decoration:underline}
+        .container{max-width:900px;margin:0 auto;padding:1.5rem}
+        .card{background:#fff;border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+        h2{color:var(--b);margin-bottom:1rem;padding-bottom:.5rem;border-bottom:3px solid var(--y)}
+        h3{color:var(--d);margin:1.2rem 0 .6rem;font-size:1.1rem}
+        h4{color:#666;margin:.8rem 0 .4rem}
+        p{margin-bottom:.8rem;color:#444}
+        code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-family:monospace;font-size:.9rem}
+        pre{background:#1e1e1e;color:#d4d4d4;padding:1rem;border-radius:8px;overflow-x:auto;margin:.8rem 0;font-size:.85rem}
+        .highlight{background:linear-gradient(120deg,var(--y) 0%,var(--y) 100%);background-repeat:no-repeat;background-size:100% 40%;background-position:0 90%;padding:0 4px}
+        ul,ol{margin:.8rem 0 .8rem 1.5rem}
+        li{margin-bottom:.4rem}
+        .alert{padding:1rem;border-radius:8px;margin:1rem 0}
+        .alert-info{background:#e7f3ff;border-left:4px solid var(--b)}
+        .alert-warn{background:#fff3cd;border-left:4px solid #ffc107}
+        .alert-success{background:#d4edda;border-left:4px solid var(--g)}
+        .step{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:var(--b);color:#fff;border-radius:50%;font-weight:700;margin-right:.5rem}
+        table{width:100%;border-collapse:collapse;margin:1rem 0}
+        th,td{padding:.6rem;text-align:left;border-bottom:1px solid #ddd}
+        th{background:#f8f9fa;font-weight:600}
+        .toc{background:#f8f9fa;padding:1rem;border-radius:8px;margin-bottom:1.5rem}
+        .toc ul{list-style:none;margin:0;padding:0}
+        .toc li{margin:.3rem 0}
+        .toc a{color:var(--b);text-decoration:none}
+        .badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:.75rem;font-weight:600}
+        .badge-get{background:#61affe;color:#fff}
+        .badge-post{background:#49cc90;color:#fff}
+        .diagram{background:#fff;border:2px solid #ddd;border-radius:8px;padding:1rem;text-align:center;font-family:monospace;margin:1rem 0}
+        .flow-arrow{color:var(--b);font-size:1.5rem}
+        @media(max-width:600px){.container{padding:1rem}.card{padding:1rem}}
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>📚 Documentación Técnica</h1>
+</div>
+<div class="nav">
+    <a href="/">← Volver a la App</a>
+    <a href="#arquitectura">Arquitectura</a>
+    <a href="#configuracion">Configuración</a>
+    <a href="#api">API</a>
+    <a href="#codigo">Código</a>
+</div>
+
+<div class="container">
+    <div class="card">
+        <h2>Data & AI Services - Meli Challenge</h2>
+        <p><strong>Autor:</strong> Nicolas Nieto</p>
+        <p><strong>Objetivo:</strong> Pipeline de enriquecimiento de descripciones de productos de MercadoLibre usando GenAI (OpenAI GPT).</p>
+        
+        <div class="toc">
+            <strong>Índice</strong>
+            <ul>
+                <li><a href="#resumen">1. Resumen Ejecutivo</a></li>
+                <li><a href="#arquitectura">2. Arquitectura</a></li>
+                <li><a href="#configuracion">3. Configuración Inicial</a></li>
+                <li><a href="#flujo">4. Flujo de Uso</a></li>
+                <li><a href="#api">5. Endpoints API</a></li>
+                <li><a href="#codigo">6. Documentación del Código</a></li>
+                <li><a href="#prompt">7. Personalización del Prompt</a></li>
+                <li><a href="#exportacion">8. Exportación de Datos</a></li>
+                <li><a href="#troubleshooting">9. Troubleshooting</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card" id="resumen">
+        <h2><span class="step">1</span> Resumen Ejecutivo</h2>
+        <p>Esta aplicación permite a vendedores de MercadoLibre <span class="highlight">enriquecer automáticamente</span> las descripciones de sus productos usando inteligencia artificial generativa.</p>
+        
+        <h3>Características Principales</h3>
+        <ul>
+            <li><strong>Multi-vendedor:</strong> Cada usuario configura sus propias credenciales</li>
+            <li><strong>OAuth seguro:</strong> Autenticación oficial con MercadoLibre</li>
+            <li><strong>Prompt personalizable:</strong> Control total sobre las instrucciones al modelo</li>
+            <li><strong>Múltiples modelos:</strong> GPT-4o-mini, GPT-4o, GPT-3.5-turbo</li>
+            <li><strong>Exportación:</strong> JSON y CSV para integración con otros sistemas</li>
+            <li><strong>Métricas:</strong> Latencia, tokens consumidos, tasa de éxito</li>
+        </ul>
+
+        <div class="alert alert-info">
+            <strong>Stack Tecnológico:</strong> Python 3.x, Flask, OpenAI API, MercadoLibre API
+        </div>
+    </div>
+
+    <div class="card" id="arquitectura">
+        <h2><span class="step">2</span> Arquitectura</h2>
+        
+        <h3>Diagrama de Flujo</h3>
+        <div class="diagram">
+            <div>👤 Usuario</div>
+            <div class="flow-arrow">↓</div>
+            <div>🌐 Flask App (localhost:5000)</div>
+            <div class="flow-arrow">↓ ↓</div>
+            <div style="display:flex;justify-content:center;gap:2rem">
+                <div>🛒 MercadoLibre API<br><small>OAuth + Products</small></div>
+                <div>🤖 OpenAI API<br><small>GPT Models</small></div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div>📊 Resultados Enriquecidos</div>
+        </div>
+
+        <h3>Componentes</h3>
+        <table>
+            <tr><th>Componente</th><th>Archivo</th><th>Responsabilidad</th></tr>
+            <tr><td>Backend</td><td><code>app.py</code></td><td>Lógica de negocio, APIs, OAuth</td></tr>
+            <tr><td>Frontend</td><td><code>templates/index.html</code></td><td>Interfaz de usuario</td></tr>
+            <tr><td>Documentación</td><td><code>templates/docs.html</code></td><td>Este documento</td></tr>
+            <tr><td>Launcher</td><td><code>iniciar.bat</code></td><td>Inicio en Windows</td></tr>
+        </table>
+
+        <h3>Flujo de Datos</h3>
+        <ol>
+            <li>Usuario autentica con MercadoLibre (OAuth 2.0)</li>
+            <li>App obtiene lista de productos del vendedor</li>
+            <li>Para cada producto, extrae atributos y normaliza</li>
+            <li>Envía prompt + datos a OpenAI</li>
+            <li>Parsea respuesta JSON y presenta resultados</li>
+        </ol>
+    </div>
+
+    <div class="card" id="configuracion">
+        <h2><span class="step">3</span> Configuración Inicial</h2>
+        
+        <h3>3.1 Crear App en MercadoLibre</h3>
+        <ol>
+            <li>Ir a <a href="https://developers.mercadolibre.com.ar/devcenter" target="_blank">developers.mercadolibre.com.ar/devcenter</a></li>
+            <li>Click en "Crear nueva aplicación"</li>
+            <li>Completar:
+                <ul>
+                    <li><strong>Nombre:</strong> (cualquier nombre descriptivo)</li>
+                    <li><strong>Descripción corta:</strong> Enriquecimiento de productos</li>
+                    <li><strong>Redirect URI:</strong> Una URL válida (ej: <code>https://tudominio.com/callback</code>)</li>
+                </ul>
+            </li>
+            <li>Guardar el <strong>App ID</strong> y <strong>Client Secret</strong></li>
+        </ol>
+
+        <div class="alert alert-warn">
+            <strong>Importante:</strong> El Redirect URI debe ser HTTPS y coincidir exactamente con lo configurado en la app.
+        </div>
+
+        <h3>3.2 Obtener API Key de OpenAI</h3>
+        <ol>
+            <li>Ir a <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com/api-keys</a></li>
+            <li>Click en "Create new secret key"</li>
+            <li>Copiar la key (empieza con <code>sk-</code>)</li>
+        </ol>
+
+        <h3>3.3 Iniciar la Aplicación</h3>
+        <pre>cd flask
+iniciar.bat        # Windows
+# o
+python app.py      # Linux/Mac</pre>
+    </div>
+
+    <div class="card" id="flujo">
+        <h2><span class="step">4</span> Flujo de Uso</h2>
+        
+        <h3>Paso 1: Conectar MercadoLibre</h3>
+        <ol>
+            <li>Ingresar <strong>App ID</strong> y <strong>Client Secret</strong></li>
+            <li>Ingresar el <strong>Redirect URI</strong> configurado</li>
+            <li>Click en "Generar link"</li>
+            <li>Click en "Abrir" → Se abre MercadoLibre</li>
+            <li>Autorizar la aplicación</li>
+            <li>Copiar el <strong>CODE</strong> de la URL de redirección</li>
+            <li>Pegar el code y click en "Conectar"</li>
+        </ol>
+
+        <div class="alert alert-info">
+            El CODE está en la URL después de <code>?code=</code>. Ejemplo:<br>
+            <code>https://tudominio.com/callback?code=<strong>TG-xxxxx</strong></code>
+        </div>
+
+        <h3>Paso 2: Configurar</h3>
+        <ul>
+            <li><strong>OpenAI API Key:</strong> Tu key de OpenAI</li>
+            <li><strong>Modelo:</strong> GPT-4o-mini (recomendado), GPT-4o, o GPT-3.5</li>
+            <li><strong>Productos:</strong> Cantidad a procesar (3-20)</li>
+            <li><strong>Prompt:</strong> Personalizable (ver sección 7)</li>
+        </ul>
+
+        <h3>Paso 3: Ejecutar</h3>
+        <ul>
+            <li><strong>Vista previa:</strong> Ver productos antes de procesar</li>
+            <li><strong>Enriquecer con IA:</strong> Ejecutar el pipeline completo</li>
+        </ul>
+    </div>
+
+    <div class="card" id="api">
+        <h2><span class="step">5</span> Endpoints API</h2>
+        
+        <h3><span class="badge badge-get">GET</span> /</h3>
+        <p>Página principal de la aplicación.</p>
+
+        <h3><span class="badge badge-get">GET</span> /docs</h3>
+        <p>Esta documentación.</p>
+
+        <h3><span class="badge badge-post">POST</span> /api/exchange_code</h3>
+        <p>Intercambia el código de autorización por tokens de acceso.</p>
+        <pre>{
+  "app_id": "123456789",
+  "client_secret": "xxxxx",
+  "redirect_uri": "https://...",
+  "code": "TG-xxxxx"
+}</pre>
+        <p><strong>Respuesta exitosa:</strong></p>
+        <pre>{"success": true, "nickname": "USUARIO", "user_id": 123456}</pre>
+
+        <h3><span class="badge badge-post">POST</span> /api/preview</h3>
+        <p>Obtiene lista de productos sin enriquecer.</p>
+        <pre>{"max_items": 5}</pre>
+
+        <h3><span class="badge badge-post">POST</span> /api/enrich</h3>
+        <p>Ejecuta el pipeline de enriquecimiento completo.</p>
+        <pre>{
+  "openai_key": "sk-...",
+  "max_items": 5,
+  "model": "gpt-4o-mini",
+  "prompt": "..."
+}</pre>
+        <p><strong>Respuesta:</strong></p>
+        <pre>{
+  "success": true,
+  "results": [
+    {
+      "item_id": "MLA123",
+      "original_title": "...",
+      "enhanced": {
+        "short_title": "...",
+        "one_liner": "...",
+        "bullets": ["...", "..."],
+        "use_cases": ["...", "..."]
+      },
+      "latency_seconds": 1.5,
+      "tokens": 200,
+      "status": "success"
+    }
+  ]
+}</pre>
+
+        <h3><span class="badge badge-post">POST</span> /api/export_csv</h3>
+        <p>Convierte resultados a formato CSV.</p>
+    </div>
+
+    <div class="card" id="codigo">
+        <h2><span class="step">6</span> Documentación del Código</h2>
+        
+        <h3>Funciones Principales</h3>
+
+        <h4><code>normalize_product(raw)</code></h4>
+        <p>Normaliza un producto de la API de MercadoLibre a un formato estándar.</p>
+        <pre>def normalize_product(raw):
+    # Extrae atributos relevantes
+    # Retorna: {id, title, price, currency, 
+    #           condition, brand, model, 
+    #           attributes_text, thumbnail}</pre>
+
+        <h4><code>generate_description(openai_key, product, prompt_template, model)</code></h4>
+        <p>Genera descripción enriquecida usando OpenAI.</p>
+        <ul>
+            <li>Reemplaza variables <code>$variable$</code> en el prompt</li>
+            <li>Usa <code>response_format={"type": "json_object"}</code> para garantizar JSON válido</li>
+            <li>Retorna: <code>(parsed_json, total_tokens)</code></li>
+        </ul>
+
+        <h4><code>exchange_code()</code></h4>
+        <p>Endpoint que maneja el flujo OAuth:</p>
+        <ol>
+            <li>Recibe code de autorización</li>
+            <li>Intercambia por access_token</li>
+            <li>Obtiene datos del usuario</li>
+            <li>Guarda tokens en sesión</li>
+        </ol>
+
+        <h4><code>enrich()</code></h4>
+        <p>Endpoint principal del pipeline:</p>
+        <ol>
+            <li>Valida conexión y refresh token si expiró</li>
+            <li>Obtiene IDs de productos del vendedor</li>
+            <li>Fetch detalles de cada producto</li>
+            <li>Normaliza datos</li>
+            <li>Genera descripción con IA</li>
+            <li>Retorna resultados con métricas</li>
+        </ol>
+
+        <h3>Manejo de Sesión</h3>
+        <p>La app usa sesiones de Flask para almacenar:</p>
+        <ul>
+            <li><code>access_token</code>: Token de MercadoLibre (expira en 6 horas)</li>
+            <li><code>refresh_token</code>: Para renovar el access_token</li>
+            <li><code>user_id</code>: ID del vendedor autenticado</li>
+            <li><code>app_id</code>, <code>client_secret</code>: Para refresh</li>
+        </ul>
+    </div>
+
+    <div class="card" id="prompt">
+        <h2><span class="step">7</span> Personalización del Prompt</h2>
+        
+        <h3>Variables Disponibles</h3>
+        <table>
+            <tr><th>Variable</th><th>Descripción</th><th>Ejemplo</th></tr>
+            <tr><td><code>$title$</code></td><td>Título del producto</td><td>iPhone 14 Pro 128GB</td></tr>
+            <tr><td><code>$brand$</code></td><td>Marca</td><td>Apple</td></tr>
+            <tr><td><code>$model$</code></td><td>Modelo</td><td>iPhone 14 Pro</td></tr>
+            <tr><td><code>$price$</code></td><td>Precio</td><td>1500000</td></tr>
+            <tr><td><code>$currency$</code></td><td>Moneda</td><td>ARS</td></tr>
+            <tr><td><code>$condition$</code></td><td>Condición</td><td>new / used</td></tr>
+            <tr><td><code>$attributes_text$</code></td><td>Atributos concatenados</td><td>COLOR: Negro, RAM: 6GB...</td></tr>
+        </table>
+
+        <div class="alert alert-warn">
+            <strong>Importante:</strong> Usar <code>$variable$</code> (con signos de dólar), NO <code>{variable}</code> para evitar conflictos con JSON.
+        </div>
+
+        <h3>Prompt por Defecto</h3>
+        <pre>You are an e-commerce product description specialist.
+Generate an enhanced description based ONLY on the given attributes.
+DO NOT invent specifications.
+If a field is empty or missing, DO NOT mention it - just skip it.
+
+PRODUCT:
+- Title: $title$
+- Brand: $brand$
+- Model: $model$
+- Price: $price$ $currency$
+- Condition: $condition$
+- Attributes: $attributes_text$
+
+Return ONLY valid JSON with real content:
+{"short_title": "max 60 chars", "one_liner": "...", 
+ "bullets": ["...", "..."], "use_cases": ["...", "..."]}</pre>
+
+        <h3>Tips para Mejores Resultados</h3>
+        <ul>
+            <li>Ser específico sobre el formato de salida esperado</li>
+            <li>Indicar explícitamente qué NO hacer (no inventar specs)</li>
+            <li>Pedir JSON sin markdown para evitar errores de parsing</li>
+            <li>Usar temperatura baja (0.3) para respuestas consistentes</li>
+        </ul>
+    </div>
+
+    <div class="card" id="exportacion">
+        <h2><span class="step">8</span> Exportación de Datos</h2>
+        
+        <h3>Formato JSON</h3>
+        <p>Estructura completa con todos los datos y métricas.</p>
+        <pre>{
+  "success": true,
+  "results": [...],
+  "metadata": {
+    "model": "gpt-4o-mini",
+    "generated_at": "2026-01-08T..."
+  }
+}</pre>
+
+        <h3>Formato CSV</h3>
+        <p>Columnas exportadas:</p>
+        <ul>
+            <li><code>item_id</code>: ID del producto en MeLi</li>
+            <li><code>original_title</code>: Título original</li>
+            <li><code>short_title</code>: Título corto generado</li>
+            <li><code>one_liner</code>: Descripción de una línea</li>
+            <li><code>bullets</code>: Características (separadas por |)</li>
+            <li><code>use_cases</code>: Casos de uso (separados por |)</li>
+            <li><code>price</code>: Precio</li>
+            <li><code>latency</code>: Tiempo de procesamiento</li>
+        </ul>
+    </div>
+
+    <div class="card" id="troubleshooting">
+        <h2><span class="step">9</span> Troubleshooting</h2>
+        
+        <h3>Error: "No conectado a MercadoLibre"</h3>
+        <ul>
+            <li>El token expiró (duran 6 horas)</li>
+            <li>Solución: Volver a conectar con OAuth</li>
+        </ul>
+
+        <h3>Error: "Token expirado"</h3>
+        <ul>
+            <li>El refresh automático falló</li>
+            <li>Solución: Reconectar desde el paso 1</li>
+        </ul>
+
+        <h3>Error: 403 Forbidden en MercadoLibre</h3>
+        <ul>
+            <li>La API de búsqueda pública está bloqueada</li>
+            <li>Solución: Usar OAuth (esta app ya lo hace)</li>
+        </ul>
+
+        <h3>Error: JSON parse error</h3>
+        <ul>
+            <li>OpenAI devolvió formato inválido</li>
+            <li>Solución: Verificar que el prompt pida JSON sin markdown</li>
+        </ul>
+
+        <h3>Resultados con {variable}</h3>
+        <ul>
+            <li>El producto no tiene ese atributo</li>
+            <li>Solución: Agregar al prompt "If empty, skip it"</li>
+        </ul>
+
+        <h3>Símbolos raros en CMD</h3>
+        <ul>
+            <li>Problema de encoding en Windows</li>
+            <li>Solución: Ya corregido con <code>chcp 65001</code></li>
+        </ul>
+
+        <div class="alert alert-success">
+            <strong>Soporte:</strong> Para más ayuda, revisar los logs en la consola de Flask (CMD) donde se muestran mensajes [DEBUG].
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>📎 Referencias</h2>
+        <ul>
+            <li><a href="https://developers.mercadolibre.com.ar/es_ar/api-docs" target="_blank">Documentación API MercadoLibre</a></li>
+            <li><a href="https://platform.openai.com/docs" target="_blank">Documentación OpenAI</a></li>
+            <li><a href="https://flask.palletsprojects.com/" target="_blank">Documentación Flask</a></li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data & AI Services - Meli Challenge - Nicolas Nieto</title>
+    <style>
+        :root{--y:#FFE600;--b:#3483FA;--g:#00a650;--d:#333}
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:system-ui,sans-serif;background:#f5f5f5;min-height:100vh}
+        .header{background:var(--y);padding:1rem;text-align:center}
+        .header h1{font-size:1.3rem;color:var(--d)}
+        .container{max-width:1000px;margin:0 auto;padding:1rem}
+        .card{background:#fff;border-radius:12px;padding:1.2rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+        .card h2{color:var(--b);margin-bottom:.8rem;font-size:1rem;border-bottom:2px solid var(--y);padding-bottom:.4rem}
+        .form-group{margin-bottom:.8rem}
+        .form-group label{display:block;margin-bottom:.3rem;font-weight:600;font-size:.85rem}
+        .form-group small{color:#666;font-size:.75rem}
+        input,select,textarea{width:100%;padding:.6rem;border:2px solid #ddd;border-radius:8px;font-size:.9rem;font-family:inherit}
+        input:focus,textarea:focus{border-color:var(--b);outline:none}
+        textarea{min-height:150px;font-family:monospace;font-size:.8rem}
+        .btn{background:var(--b);color:#fff;padding:.7rem 1.2rem;border:none;border-radius:8px;font-size:.9rem;cursor:pointer;margin-right:.5rem;margin-bottom:.5rem}
+        .btn:hover{background:#2968c8}
+        .btn-y{background:var(--y);color:var(--d)}
+        .btn-g{background:var(--g)}
+        .btn-gray{background:#6c757d}
+        .btn-sm{padding:.4rem .8rem;font-size:.8rem}
+        .btn:disabled{background:#ccc;cursor:not-allowed}
+        .grid{display:grid;gap:.8rem}
+        .grid-2{grid-template-columns:1fr 1fr}
+        .grid-3{grid-template-columns:1fr 1fr 1fr}
+        @media(max-width:600px){.grid-2,.grid-3{grid-template-columns:1fr}}
+        .status{padding:.6rem;border-radius:8px;margin-bottom:.8rem;font-size:.85rem}
+        .status.ok{background:#d4edda;color:#155724}
+        .status.err{background:#f8d7da;color:#721c24}
+        .status.warn{background:#fff3cd;color:#856404}
+        .result-card{background:#f8f9fa;border-radius:8px;padding:.8rem;margin-bottom:.8rem;border-left:4px solid var(--b)}
+        .result-card h3{color:var(--b);font-size:.9rem;margin-bottom:.3rem}
+        .result-card img{width:50px;height:50px;object-fit:contain;float:right;border-radius:4px}
+        .enhanced{background:#fff;padding:.6rem;border-radius:6px;margin-top:.5rem;font-size:.85rem}
+        .tag{display:inline-block;background:var(--y);padding:2px 6px;border-radius:4px;font-size:.75rem;margin:2px}
+        .metrics{display:flex;gap:.6rem;flex-wrap:wrap}
+        .metric{background:var(--b);color:#fff;padding:.5rem .8rem;border-radius:8px;text-align:center}
+        .metric .v{font-size:1.2rem;font-weight:700}
+        .metric .l{font-size:.7rem}
+        .loading{display:none;text-align:center;padding:2rem}
+        .loading.on{display:block}
+        .spinner{border:4px solid #f3f3f3;border-top:4px solid var(--b);border-radius:50%;width:40px;height:40px;animation:spin 1s linear infinite;margin:0 auto 1rem}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        .tabs{display:flex;gap:.3rem;margin-bottom:.8rem;flex-wrap:wrap}
+        .tab{padding:.4rem .8rem;border:2px solid var(--b);border-radius:6px;cursor:pointer;background:#fff;font-size:.85rem}
+        .tab.on{background:var(--b);color:#fff}
+        .tab-content{display:none}
+        .tab-content.on{display:block}
+        .json-box{background:#1e1e1e;color:#d4d4d4;padding:.8rem;border-radius:8px;font-family:monospace;font-size:.75rem;white-space:pre-wrap;max-height:400px;overflow:auto}
+        .preview-item{padding:.5rem;border-bottom:1px solid #eee;font-size:.85rem}
+        .step{background:var(--b);color:#fff;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;margin-right:.4rem}
+        .copy-btn{position:absolute;top:.5rem;right:.5rem}
+        .relative{position:relative}
+    </style>
+</head>
+<body>
+<div class="header"><h1>Data & AI Services - Meli Challenge - Nicolas Nieto</h1><div style="margin-top:.5rem"><a href="/docs" style="background:#3483FA;color:#fff;padding:.5rem 1rem;border-radius:8px;font-size:.9rem;text-decoration:none;font-weight:600">📚 Documentación</a></div></div>
+<div class="container">
+    
+    <div class="card">
+        <h2><span class="step">1</span> Conectar MercadoLibre</h2>
+        <div class="grid grid-2">
+            <div class="form-group"><label>App ID</label><input type="text" id="app_id" placeholder="Tu App ID"></div>
+            <div class="form-group"><label>Client Secret</label><input type="password" id="client_secret" placeholder="Tu Secret"></div>
+        </div>
+        <div class="form-group"><label>Redirect URI</label><input type="text" id="redirect_uri" placeholder="https://tudominio.com/callback"></div>
+        <button class="btn btn-y" onclick="genAuthUrl()">Generar link</button>
+        <div id="auth_section" style="display:none;margin-top:.8rem">
+            <div class="form-group"><label>Link:</label><input type="text" id="auth_url" readonly style="background:#f0f0f0"></div>
+            <button class="btn btn-sm btn-gray" onclick="window.open(document.getElementById('auth_url').value,'_blank')">Abrir</button>
+            <div class="form-group" style="margin-top:.5rem"><label>Pega el CODE:</label><input type="text" id="meli_code" placeholder="TG-xxxxx"></div>
+            <button class="btn" onclick="exchangeCode()">Conectar</button>
+        </div>
+        <div id="auth_status" class="status warn" style="margin-top:.8rem">No conectado</div>
+    </div>
+
+    <div class="card">
+        <h2><span class="step">2</span> Configuracion</h2>
+        <div class="grid grid-3">
+            <div class="form-group"><label>OpenAI API Key</label><input type="password" id="openai_key" placeholder="sk-..."></div>
+            <div class="form-group"><label>Modelo</label><select id="model"><option value="gpt-4o-mini">GPT-4o Mini</option><option value="gpt-4o">GPT-4o</option><option value="gpt-3.5-turbo">GPT-3.5</option></select></div>
+            <div class="form-group"><label>Productos</label><select id="max_items"><option value="3">3</option><option value="5" selected>5</option><option value="10">10</option><option value="20">20</option></select></div>
+        </div>
+        <div class="form-group">
+            <label>Prompt (personalizable)</label>
+            <textarea id="prompt"></textarea>
+            <small>Variables: $title$, $brand$, $model$, $price$, $currency$, $condition$, $attributes_text$</small>
+        </div>
+        <button class="btn btn-gray btn-sm" onclick="resetPrompt()">Restaurar prompt</button>
+    </div>
+
+    <div class="card">
+        <h2><span class="step">3</span> Ejecutar</h2>
+        <button class="btn" onclick="previewProducts()">Vista previa</button>
+        <button class="btn btn-g" onclick="runPipeline()">Enriquecer con IA</button>
+        <div id="preview" style="display:none;margin-top:.8rem">
+            <h3 style="font-size:.9rem;margin-bottom:.5rem">Productos a procesar:</h3>
+            <div id="preview_list"></div>
+        </div>
+    </div>
+
+    <div class="loading" id="loading"><div class="spinner"></div><p>Procesando...</p></div>
+
+    <div id="results" style="display:none">
+        <div id="status_msg" class="status ok"></div>
+        
+        <div class="tabs">
+            <div class="tab on" onclick="showTab('tab_results',this)">Resultados</div>
+            <div class="tab" onclick="showTab('tab_json',this)">JSON</div>
+            <div class="tab" onclick="showTab('tab_export',this)">Exportar</div>
+        </div>
+
+        <div id="tab_results" class="tab-content on">
+            <div class="card"><h2>Productos Enriquecidos</h2><div id="products_list"></div></div>
+            <div class="card"><h2>Metricas</h2><div class="metrics" id="metrics"></div></div>
+        </div>
+
+        <div id="tab_json" class="tab-content">
+            <div class="card relative">
+                <h2>JSON <button class="btn btn-sm btn-gray" onclick="copyJSON()" style="float:right">Copiar</button></h2>
+                <div class="json-box" id="json_display"></div>
+            </div>
+        </div>
+
+        <div id="tab_export" class="tab-content">
+            <div class="card">
+                <h2>Exportar</h2>
+                <button class="btn" onclick="downloadJSON()">Descargar JSON</button>
+                <button class="btn btn-g" onclick="downloadCSV()">Descargar CSV</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let R=null;
+const DP=`You are an e-commerce product description specialist.
+Generate an enhanced description based ONLY on the given attributes. DO NOT invent specifications.
+If a field is empty or missing, DO NOT mention it or use placeholders - just skip it.
+
+PRODUCT:
+- Title: $title$
+- Brand: $brand$
+- Model: $model$
+- Price: $price$ $currency$
+- Condition: $condition$
+- Attributes: $attributes_text$
+
+Return ONLY valid JSON with real content (no placeholders, no {variables}):
+{"short_title": "max 60 chars based on title", "one_liner": "one descriptive sentence about this specific product", "bullets": ["real feature 1", "real feature 2", "real feature 3"], "use_cases": ["specific use case 1", "specific use case 2"]}`;
+
+document.getElementById('prompt').value = DP;
+
+function genAuthUrl(){
+    const a=document.getElementById('app_id').value,u=document.getElementById('redirect_uri').value;
+    if(!a||!u){alert('Completa App ID y Redirect URI');return}
+    document.getElementById('auth_url').value='https://auth.mercadolibre.com.ar/authorization?response_type=code&client_id='+a+'&redirect_uri='+encodeURIComponent(u);
+    document.getElementById('auth_section').style.display='block';
+}
+
+async function exchangeCode(){
+    const r=await fetch('/api/exchange_code',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({app_id:document.getElementById('app_id').value,client_secret:document.getElementById('client_secret').value,
+        redirect_uri:document.getElementById('redirect_uri').value,code:document.getElementById('meli_code').value})});
+    const d=await r.json(),s=document.getElementById('auth_status');
+    if(d.success){s.className='status ok';s.innerHTML='Conectado: <b>'+d.nickname+'</b> (ID:'+d.user_id+')';}
+    else{s.className='status err';s.innerHTML='Error: '+d.error;}
+}
+
+async function previewProducts(){
+    const r=await fetch('/api/preview',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({max_items:parseInt(document.getElementById('max_items').value)})});
+    const d=await r.json();
+    if(d.success){
+        document.getElementById('preview').style.display='block';
+        document.getElementById('preview_list').innerHTML=d.products.map(p=>'<div class="preview-item"><b>'+p.id+'</b>: '+p.title.substring(0,60)+'... ($'+p.price+')</div>').join('');
+    }else{alert(d.error)}
+}
+
+async function runPipeline(){
+    if(!document.getElementById('openai_key').value){alert('Ingresa OpenAI Key');return}
+    document.getElementById('loading').classList.add('on');
+    document.getElementById('results').style.display='none';
+    try{
+        const r=await fetch('/api/enrich',{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({openai_key:document.getElementById('openai_key').value,max_items:parseInt(document.getElementById('max_items').value),
+            prompt:document.getElementById('prompt').value,model:document.getElementById('model').value})});
+        R=await r.json();
+        showResults(R);
+    }catch(e){alert('Error: '+e.message)}
+    document.getElementById('loading').classList.remove('on');
+}
+
+function showResults(d){
+    document.getElementById('results').style.display='block';
+    const s=document.getElementById('status_msg');
+    if(d.success){s.className='status ok';s.innerHTML='Completado: '+d.results.length+' productos';}
+    else{s.className='status err';s.innerHTML='Error: '+d.error;return}
+    
+    document.getElementById('products_list').innerHTML=d.results.map(r=>{
+        if(r.status==='success'){
+            let e=r.enhanced||{};
+            if(typeof e==='string')e=JSON.parse(e);
+            console.log('Enhanced:',e);
+            return '<div class="result-card"><img src="'+(r.thumbnail||'')+'"><h3>'+r.item_id+'</h3>'+
+            '<div style="color:#666;font-size:.8rem">'+r.original_title+'</div>'+
+            '<div class="enhanced"><b>'+(e.short_title||'')+'</b><br><em>'+(e.one_liner||'')+'</em><br>'+
+            (e.bullets||[]).map(b=>'&bull; '+b).join('<br>')+'<br>'+
+            (e.use_cases||[]).map(u=>'<span class="tag">'+u+'</span>').join(' ')+'</div>'+
+            '<div style="color:#999;font-size:.75rem;margin-top:.3rem">'+r.latency_seconds+'s | '+(r.tokens||0)+' tokens</div></div>';
+        }
+        return '<div class="result-card" style="border-color:#dc3545"><h3>'+r.item_id+'</h3><p style="color:#dc3545">'+r.error+'</p></div>';
+    }).join('');
+    
+    const ok=d.results.filter(r=>r.status==='success'),avg=ok.reduce((a,r)=>a+r.latency_seconds,0)/ok.length||0,tok=ok.reduce((a,r)=>a+(r.tokens||0),0);
+    document.getElementById('metrics').innerHTML='<div class="metric"><div class="v">'+ok.length+'/'+d.results.length+'</div><div class="l">Exitosos</div></div>'+
+        '<div class="metric"><div class="v">'+avg.toFixed(1)+'s</div><div class="l">Latencia</div></div>'+
+        '<div class="metric"><div class="v">'+tok+'</div><div class="l">Tokens</div></div>';
+    
+    document.getElementById('json_display').textContent=JSON.stringify(d,null,2);
+}
+
+function showTab(id,el){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+    document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('on'));
+    document.getElementById(id).classList.add('on');
+    el.classList.add('on');
+}
+
+function copyJSON(){navigator.clipboard.writeText(JSON.stringify(R,null,2));alert('Copiado!');}
+
+function downloadJSON(){
+    if(!R)return;
+    const b=new Blob([JSON.stringify(R,null,2)],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download='productos_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+}
+
+async function downloadCSV(){
+    if(!R||!R.results)return;
+    const r=await fetch('/api/export_csv',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({results:R.results})});
+    const b=await r.blob(),a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download='productos_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+}
+
+function resetPrompt(){document.getElementById('prompt').value=DP;}
+</script>
+</body>
+</html>

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parte 1 - Gestión de Dashboards Duplicados | Desafío MeLi</title>
+    <style>
+        :root {
+            --meli-yellow: #FFE600;
+            --meli-blue: #3483FA;
+            --dark: #333;
+            --light-bg: #f5f5f5;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; line-height: 1.6; color: var(--dark); }
+        .header { background: var(--meli-yellow); padding: 1.5rem 1rem; text-align: center; }
+        .header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 1rem; }
+        .section { background: white; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .section h2 { color: var(--meli-blue); border-bottom: 3px solid var(--meli-yellow); padding-bottom: 0.5rem; margin-bottom: 1rem; font-size: 1.3rem; }
+        .section h3 { color: var(--dark); margin: 1.5rem 0 1rem; font-size: 1.1rem; }
+        .highlight-box { background: var(--light-bg); border-left: 4px solid var(--meli-blue); padding: 1rem; margin: 1rem 0; border-radius: 0 8px 8px 0; }
+        .warning-box { background: #fff3cd; border-left: 4px solid #ffc107; padding: 1rem; margin: 1rem 0; border-radius: 0 8px 8px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 1rem 0; display: block; overflow-x: auto; }
+        th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #ddd; white-space: nowrap; }
+        th { background: var(--meli-blue); color: white; }
+        tr:hover { background: var(--light-bg); }
+        .diagram { background: #1e1e1e; color: #d4d4d4; padding: 1rem; border-radius: 8px; font-family: 'Consolas', monospace; font-size: 0.7rem; overflow-x: auto; white-space: pre; margin: 1rem 0; }
+        .tag { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; margin: 2px; }
+        .tag-tech { background: #e3f2fd; color: #1565c0; }
+        .tag-semantic { background: #f3e5f5; color: #7b1fa2; }
+        .metric-card { display: inline-block; background: var(--meli-blue); color: white; padding: 0.8rem 1rem; border-radius: 8px; margin: 0.3rem; text-align: center; min-width: 120px; }
+        .metric-card .value { font-size: 1.3rem; font-weight: bold; }
+        .flow-step { display: flex; align-items: flex-start; margin: 1rem 0; }
+        .flow-step .number { background: var(--meli-blue); color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 0.8rem; flex-shrink: 0; font-size: 0.9rem; }
+        .flow-step .content { flex: 1; }
+        code { background: #e8e8e8; padding: 2px 6px; border-radius: 4px; font-family: 'Consolas', monospace; font-size: 0.85rem; word-break: break-all; }
+        .grid-2 { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        @media (min-width: 768px) {
+            .header { padding: 2rem; }
+            .header h1 { font-size: 2rem; }
+            .container { padding: 2rem; }
+            .section { padding: 2rem; }
+            .section h2 { font-size: 1.5rem; margin-bottom: 1.5rem; }
+            .diagram { font-size: 0.85rem; padding: 1.5rem; }
+            .grid-2 { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+            .metric-card { padding: 1rem 1.5rem; }
+            .metric-card .value { font-size: 1.5rem; }
+            th, td { padding: 12px; white-space: normal; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎯 Gestión de Dashboards Duplicados</h1>
+        <p>Parte 1 - Desafío Técnico Data & AI Services | Mercado Libre</p>
+    </div>
+
+    <div class="container">
+        <!-- SECCIÓN 1: DEFINICIÓN -->
+        <div class="section">
+            <h2>1️⃣ Definición del Problema</h2>
+            
+            <h3>¿Qué es un dashboard duplicado?</h3>
+            <div class="grid-2">
+                <div class="highlight-box">
+                    <strong><span class="tag tag-tech">Duplicidad Técnica</span></strong><br><br>
+                    Mismo workbook clonado con mismas fuentes, cálculos y nombres idénticos o muy similares.<br><br>
+                    <em>Ejemplo: Dashboard "Ventas Q4" copiado 5 veces por distintos equipos</em>
+                </div>
+                <div class="highlight-box">
+                    <strong><span class="tag tag-semantic">Duplicidad Semántica</span></strong><br><br>
+                    Dashboards visualmente distintos pero que miden los mismos KPIs sobre la misma entidad y scope.<br><br>
+                    <em>Ejemplo: 3 dashboards diferentes que muestran GMV por país con las mismas fuentes</em>
+                </div>
+            </div>
+
+            <h3>¿Por qué la duplicidad es un problema crítico?</h3>
+            <table>
+                <tr><th>Impacto</th><th>Descripción</th><th>Consecuencia</th></tr>
+                <tr><td>🔴 Confianza</td><td>Usuarios ven números distintos para el mismo KPI</td><td>"¿Cuál es el correcto?" → Desconfianza en datos</td></tr>
+                <tr><td>🔴 Costo</td><td>Licencias Tableau, cómputo de extracts, storage</td><td>Gasto multiplicado innecesariamente</td></tr>
+                <tr><td>🔴 Decisiones</td><td>Sin fuente de verdad única</td><td>Cada equipo usa su versión → inconsistencia</td></tr>
+                <tr><td>🟡 Mantenimiento</td><td>Cambios en lógica de negocio</td><td>Deben replicarse en N dashboards</td></tr>
+                <tr><td>🟡 Discoverability</td><td>Usuarios no saben cuál usar</td><td>Crean otro más → ciclo vicioso</td></tr>
+            </table>
+        </div>
+
+        <!-- SECCIÓN 2: MODELO DE DATOS -->
+        <div class="section">
+            <h2>2️⃣ Modelo de Datos para Gobernanza</h2>
+            
+            <div class="diagram">┌─────────────────────────────────────────────────────────────────────────────────┐
+│                           MODELO DE DATOS - REGISTRY                             │
+├─────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                  │
+│  ┌──────────────────────┐         ┌──────────────────────────┐                  │
+│  │   dashboard_asset    │         │   semantic_signature     │                  │
+│  ├──────────────────────┤         ├──────────────────────────┤                  │
+│  │ asset_id (PK)        │───1:1───│ asset_id (PK/FK)         │                  │
+│  │ name                 │         │ kpi_entities[]           │                  │
+│  │ project              │         │ dimensions[]             │                  │
+│  │ site                 │         │ datasource_ids[]         │                  │
+│  │ owner_user_id        │         │ calculated_fields_hash   │                  │
+│  │ owner_team           │         │ signature_hash           │                  │
+│  │ domain               │         │ extracted_at             │                  │
+│  │ created_at           │         └──────────────────────────┘                  │
+│  │ updated_at           │                                                        │
+│  │ last_viewed_at       │         ┌──────────────────────────┐                  │
+│  │ views_30d            │         │   duplicate_candidate    │                  │
+│  │ certification_status │         ├──────────────────────────┤                  │
+│  │ lifecycle_status     │         │ candidate_id (PK)        │                  │
+│  │ tags[]               │───N:M───│ asset_id_a (FK)          │                  │
+│  └──────────────────────┘         │ asset_id_b (FK)          │                  │
+│                                   │ similarity_score         │                  │
+│                                   │ signals (JSON)           │                  │
+│  ┌──────────────────────┐         │ status                   │                  │
+│  │    action_audit      │         │ reviewer                 │                  │
+│  ├──────────────────────┤         │ reviewed_at              │                  │
+│  │ action_id (PK)       │         │ decision_reason          │                  │
+│  │ source_asset_id (FK) │         └──────────────────────────┘                  │
+│  │ target_asset_id (FK) │                                                        │
+│  │ action_type          │                                                        │
+│  │ performed_by         │                                                        │
+│  │ performed_at         │                                                        │
+│  │ rollback_info (JSON) │                                                        │
+│  └──────────────────────┘                                                        │
+└─────────────────────────────────────────────────────────────────────────────────┘</div>
+
+            <h3>Justificación de Diseño</h3>
+            <table>
+                <tr><th>Entidad</th><th>Propósito</th><th>Atributos Clave</th></tr>
+                <tr><td><code>dashboard_asset</code></td><td>Registro central de metadata, ownership y lifecycle</td><td>owner, domain, certification_status, views_30d</td></tr>
+                <tr><td><code>semantic_signature</code></td><td>"Huella digital" para comparar contenido sin analizar visualización</td><td>kpi_entities, dimensions, signature_hash</td></tr>
+                <tr><td><code>duplicate_candidate</code></td><td>Pares detectados con score explicable y workflow de revisión</td><td>similarity_score, signals, status</td></tr>
+                <tr><td><code>action_audit</code></td><td>Trazabilidad completa para rollback y auditoría</td><td>action_type, rollback_info</td></tr>
+            </table>
+
+            <div class="highlight-box">
+                <strong>Valores de Enums:</strong><br>
+                • <code>certification_status</code>: certified | candidate | deprecated<br>
+                • <code>lifecycle_status</code>: active | under_review | deprecated | merged<br>
+                • <code>action_type</code>: deprecate | redirect | consolidate | notify | rollback<br>
+                • <code>candidate_status</code>: open | validated | rejected | merged
+            </div>
+        </div>
+
+        <!-- SECCIÓN 3: DETECCIÓN -->
+        <div class="section">
+            <h2>3️⃣ Sistema de Detección de Duplicidades</h2>
+            
+            <div class="warning-box">
+                <strong>⚠️ Problema de escala:</strong> Con N dashboards, comparar todos contra todos es O(N²). 
+                Con 10,000 dashboards = 50 millones de comparaciones. <strong>Solución: Algoritmo en 3 capas.</strong>
+            </div>
+
+            <div class="diagram">┌─────────────────────────────────────────────────────────────────────────────────┐
+│                         PIPELINE DE DETECCIÓN (3 CAPAS)                          │
+├─────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                  │
+│  CAPA 1: BLOCKING (Reducir espacio de búsqueda) ────────────────────────────    │
+│  ┌─────────────────────────────────────────────────────────────────────────┐    │
+│  │  • Agrupar por: domain, project, datasources                            │    │
+│  │  • Solo comparar dentro del mismo bloque                                │    │
+│  │  • Complejidad: O(N) → O(N/k) por bloque                                │    │
+│  └─────────────────────────────────────────────────────────────────────────┘    │
+│                                      ▼                                           │
+│  CAPA 2: SIMILARITY SCORING (Precisión) ────────────────────────────────────    │
+│  ┌─────────────────────────────────────────────────────────────────────────┐    │
+│  │  Score = Σ (peso_i × señal_i)                                           │    │
+│  │                                                                          │    │
+│  │  │ Señal                   │ Peso │ Método                │             │    │
+│  │  │─────────────────────────│──────│───────────────────────│             │    │
+│  │  │ KPI overlap             │ 0.35 │ Jaccard similarity    │             │    │
+│  │  │ Datasource match        │ 0.25 │ Intersection ratio    │             │    │
+│  │  │ Calculated fields hash  │ 0.20 │ Exact/fuzzy match     │             │    │
+│  │  │ Name/description        │ 0.10 │ TF-IDF / embeddings   │             │    │
+│  │  │ Same team/domain        │ 0.10 │ Boolean               │             │    │
+│  └─────────────────────────────────────────────────────────────────────────┘    │
+│                                      ▼                                           │
+│  CAPA 3: PRIORIZACIÓN POR IMPACTO ──────────────────────────────────────────    │
+│  ┌─────────────────────────────────────────────────────────────────────────┐    │
+│  │  impact_score = similarity × (views_a + views_b) × cost_factor          │    │
+│  │                                                                          │    │
+│  │  Top N candidatos → Human review (Data Stewards)                        │    │
+│  └─────────────────────────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────────────────────────┘</div>
+
+            <h3>Criterios de Similitud Explicables</h3>
+            <p>El score NO es binario. Cada candidato tiene un JSON de <code>signals</code> que explica por qué se detectó:</p>
+            <div class="highlight-box">
+<pre>{
+  "kpi_overlap": 0.85,        // 85% de KPIs compartidos
+  "shared_kpis": ["gmv", "orders", "cvr", "aov"],
+  "datasource_match": true,   // Misma fuente principal
+  "calc_hash_match": 0.70,    // 70% de cálculos idénticos
+  "name_similarity": 0.45,    // Nombres poco similares
+  "same_domain": true
+}</pre>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 4: FLUJO OPERATIVO -->
+        <div class="section">
+            <h2>4️⃣ Flujo Operativo End-to-End</h2>
+            
+            <div class="diagram">┌─────────────────────────────────────────────────────────────────────────────────┐
+│                              WORKFLOW COMPLETO                                   │
+├─────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                  │
+│   ┌─────────┐    ┌──────────┐    ┌─────────┐    ┌──────────┐    ┌──────────┐   │
+│   │ INGESTA │───▶│DETECCIÓN │───▶│ CATALOG │───▶│ CONSOLID │───▶│MONITOREO │   │
+│   └────┬────┘    └────┬─────┘    └────┬────┘    └────┬─────┘    └────┬─────┘   │
+│        │              │               │              │               │          │
+│        ▼              ▼               ▼              ▼               ▼          │
+│   Tableau API    Score +         Etiquetas      Deprecate       Alertas        │
+│   → Registry     Signals         + Links        + Redirect      + KPIs         │
+│                                                                                  │
+│   [Diario]       [Semanal]       [Automático]   [Human-in-loop] [Continuo]     │
+└─────────────────────────────────────────────────────────────────────────────────┘</div>
+
+            <h3>Proceso de Consolidación Progresiva</h3>
+            <div class="flow-step"><div class="number">1</div><div class="content"><strong>Detección:</strong> Candidato marcado <code>status: open</code></div></div>
+            <div class="flow-step"><div class="number">2</div><div class="content"><strong>Notificación:</strong> Owners de ambos dashboards reciben alerta</div></div>
+            <div class="flow-step"><div class="number">3</div><div class="content"><strong>Revisión:</strong> Steward valida o rechaza (con razón documentada)</div></div>
+            <div class="flow-step"><div class="number">4</div><div class="content"><strong>Decisión:</strong> Se elige canonical, se documenta criterio</div></div>
+            <div class="flow-step"><div class="number">5</div><div class="content"><strong>Deprecación suave:</strong> Banner en duplicado: "Este dashboard será deprecado. Usa [canonical]"</div></div>
+            <div class="flow-step"><div class="number">6</div><div class="content"><strong>Grace period:</strong> 30 días para migración de usuarios</div></div>
+            <div class="flow-step"><div class="number">7</div><div class="content"><strong>Deprecación final:</strong> Redirect activo, dashboard oculto de búsquedas</div></div>
+            <div class="flow-step"><div class="number">8</div><div class="content"><strong>Monitoreo:</strong> Rollback disponible si es necesario</div></div>
+
+            <h3>Roles y Responsabilidades</h3>
+            <table>
+                <tr><th>Rol</th><th>Responsabilidad</th><th>Scope</th></tr>
+                <tr><td>Data Platform Team</td><td>Mantiene pipeline, infra, herramientas</td><td>Global</td></tr>
+                <tr><td>Domain Stewards</td><td>Revisan candidatos, validan duplicados</td><td>Por dominio</td></tr>
+                <tr><td>Dashboard Owners</td><td>Deciden consolidación, mantienen canonical</td><td>Sus assets</td></tr>
+                <tr><td>Governance Team</td><td>Define políticas, monitorea KPIs</td><td>Global</td></tr>
+            </table>
+
+            <h3>Métricas de Éxito</h3>
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <div class="metric-card"><div class="value">&lt;5%</div>Dashboards duplicados</div>
+                <div class="metric-card"><div class="value">&lt;7 días</div>Tiempo resolución</div>
+                <div class="metric-card"><div class="value">-30%</div>Costo Tableau</div>
+                <div class="metric-card"><div class="value">&gt;80%</div>Adopción canonical</div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 5: EFICIENCIA -->
+        <div class="section">
+            <h2>5️⃣ Eficiencia Operativa y Cultura Data Mesh</h2>
+            
+            <h3>Escalabilidad a +250 equipos</h3>
+            <table>
+                <tr><th>Aspecto</th><th>Solución</th><th>Beneficio</th></tr>
+                <tr><td>Procesamiento</td><td>Batch incremental (solo <code>updated_at > last_run</code>)</td><td>-90% tiempo de proceso</td></tr>
+                <tr><td>Comparación</td><td>Blocking por dominio/datasource</td><td>Evita O(N²)</td></tr>
+                <tr><td>Storage</td><td>Signatures cacheadas</td><td>Solo recalcular si cambió</td></tr>
+                <tr><td>Revisión</td><td>Distribuida por dominio</td><td>Cada steward ve solo su scope</td></tr>
+            </table>
+
+            <h3>Alineación con Data Mesh</h3>
+            <table>
+                <tr><th>Principio Data Mesh</th><th>Cómo se aplica</th></tr>
+                <tr><td>Domain Ownership</td><td>Cada dominio tiene sus stewards, deciden sobre sus assets</td></tr>
+                <tr><td>Data as Product</td><td>Dashboards "certified" son productos con SLA</td></tr>
+                <tr><td>Self-serve Platform</td><td>Pipeline automatizado, UI para stewards</td></tr>
+                <tr><td>Federated Governance</td><td>Políticas mínimas globales, ejecución local</td></tr>
+            </table>
+
+            <div class="highlight-box">
+                <strong>🚀 Sin frenar velocidad de equipos:</strong><br>
+                • No bloqueamos creación de dashboards<br>
+                • Alertas preventivas (no prohibiciones): "Ya existe un dashboard similar, ¿querés usarlo?"<br>
+                • Consolidación es opt-in con incentivos (certificación, visibilidad)<br>
+                • Métricas de duplicación por equipo → gamification positiva
+            </div>
+        </div>
+
+        <div class="section" style="background: var(--meli-yellow); text-align: center;">
+            <h2 style="border: none; color: var(--dark);">Trade-offs Clave</h2>
+            <div class="grid-2" style="margin-top: 1rem;">
+                <div class="highlight-box" style="background: white;">
+                    <strong>✅ Deprecamos, NO borramos</strong><br>
+                    Permite rollback y no rompe dependencias
+                </div>
+                <div class="highlight-box" style="background: white;">
+                    <strong>✅ Scoring híbrido por costo</strong><br>
+                    Priorizamos impacto, no solo similitud
+                </div>
+                <div class="highlight-box" style="background: white;">
+                    <strong>✅ Human review por riesgo</strong><br>
+                    Automatizamos detección, no decisión
+                </div>
+                <div class="highlight-box" style="background: white;">
+                    <strong>✅ Prevención > Corrección</strong><br>
+                    Alertas al crear evitan futuros duplicados
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
